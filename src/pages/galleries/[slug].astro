@@ -1,0 +1,72 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import AppHeader from "../../components/AppHeader.astro";
+import GalleryDetailIsland from "../../components/GalleryDetailIsland";
+import { getGalleryBySlug, listGalleryImages } from "../../lib/galleries.service";
+import type { ImageDTO, CursorPaginationMeta } from "../../types";
+
+const { slug } = Astro.params;
+
+if (!slug) {
+  return Astro.redirect("/404");
+}
+
+let initialImages: ImageDTO[] = [];
+let initialMeta: CursorPaginationMeta | null = null;
+
+const gallery = await getGalleryBySlug(Astro.locals.supabase, slug).catch(() => null);
+
+if (!gallery) {
+  return Astro.redirect("/404");
+}
+
+const imagesResult = await listGalleryImages(Astro.locals.supabase, slug, {
+  cursor: 0,
+  limit: 25,
+}).catch(() => null);
+
+if (imagesResult) {
+  initialImages = imagesResult.data;
+  initialMeta = imagesResult.meta;
+}
+
+const formattedDate = new Intl.DateTimeFormat("en-GB", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+}).format(new Date(gallery.event_date));
+---
+
+<Layout
+  title={`${gallery.event_name} — Topiszajba`}
+  description={gallery.description ?? `${gallery.event_name} — ${formattedDate} — ${gallery.image_count} photos`}
+>
+  <AppHeader showBack={true} />
+  <main>
+    <!-- Gallery metadata header -->
+    <section class="px-4 pt-6 pb-4 max-w-7xl mx-auto">
+      <h1 class="text-2xl md:text-3xl font-bold text-foreground leading-tight">
+        {gallery.event_name}
+      </h1>
+      <div class="flex items-center gap-3 mt-2 text-sm text-muted-foreground">
+        <span>{formattedDate}</span>
+        <span aria-hidden="true">·</span>
+        <span>{gallery.image_count} {gallery.image_count === 1 ? "photo" : "photos"}</span>
+      </div>
+      {
+        gallery.description && (
+          <p class="mt-3 text-sm text-foreground/80 max-w-prose leading-relaxed">{gallery.description}</p>
+        )
+      }
+    </section>
+
+    <!-- Thumbnail grid + lightbox (React island) -->
+    <GalleryDetailIsland
+      client:load
+      gallery={gallery}
+      initialImages={initialImages}
+      initialMeta={initialMeta}
+      slug={slug}
+    />
+  </main>
+</Layout>

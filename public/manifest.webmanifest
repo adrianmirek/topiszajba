@@ -1,0 +1,18 @@
+{
+  "name": "Topiszajba",
+  "short_name": "Topiszajba",
+  "description": "Darts event photo gallery",
+  "display": "standalone",
+  "start_url": "/",
+  "scope": "/",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

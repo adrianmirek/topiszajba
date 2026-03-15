@@ -1,8 +1,32 @@
 ---
-import Welcome from "../components/Welcome.astro";
 import Layout from "../layouts/Layout.astro";
+import AppHeader from "../components/AppHeader.astro";
+import GalleryListIsland from "../components/GalleryListIsland";
+import { listGalleries } from "../lib/galleries.service";
+import type { GalleryDTO, PaginationMeta } from "../types";
+
+let initialGalleries: GalleryDTO[] = [];
+let initialMeta: PaginationMeta | null = null;
+let initialError = false;
+
+try {
+  const result = await listGalleries(Astro.locals.supabase, { page: 1, limit: 20 });
+  initialGalleries = result.data;
+  initialMeta = result.meta;
+} catch {
+  initialError = true;
+}
 ---
 
-<Layout>
-  <Welcome />
+<Layout title="Topiszajba — Darts Photo Gallery">
+  <AppHeader />
+  <main class="px-4 py-6 max-w-7xl mx-auto">
+    <h1 class="sr-only">Topiszajba — Darts Event Photo Galleries</h1>
+    <GalleryListIsland
+      client:load
+      initialGalleries={initialGalleries}
+      initialMeta={initialMeta}
+      initialError={initialError}
+    />
+  </main>
 </Layout>
