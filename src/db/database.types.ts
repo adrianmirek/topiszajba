@@ -130,6 +130,45 @@ export interface Database {
           },
         ];
       };
+      contact_submissions: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          email: string;
+          description: string;
+          attachment_name: string | null;
+          attachment_data: string | null;
+          attachment_type: string | null;
+          attachment_size: number | null;
+          status: "pending" | "read" | "responded" | "closed";
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          email: string;
+          description: string;
+          attachment_name?: string | null;
+          attachment_data?: string | null;
+          attachment_type?: string | null;
+          attachment_size?: number | null;
+          status?: "pending" | "read" | "responded" | "closed";
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string | null;
+          email?: string;
+          description?: string;
+          attachment_name?: string | null;
+          attachment_data?: string | null;
+          attachment_type?: string | null;
+          attachment_size?: number | null;
+          status?: "pending" | "read" | "responded" | "closed";
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       sync_logs: {
         Row: {
           id: string;

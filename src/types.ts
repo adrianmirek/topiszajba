@@ -113,6 +113,23 @@ export interface PaginatedImagesResponse {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// ContactSubmissionDTO
+//
+// Represents a successfully created contact submission as returned by:
+//   POST /api/contact
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface ContactSubmissionDTO {
+  id: string;
+  created_at: string;
+}
+
+/** Response shape for POST /api/contact. */
+export interface ContactSubmissionResponse {
+  data: ContactSubmissionDTO;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Error types
 // ─────────────────────────────────────────────────────────────────────────────
 
