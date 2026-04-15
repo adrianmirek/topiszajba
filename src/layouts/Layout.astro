@@ -32,6 +32,17 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
     <!-- Allow pages to add additional head elements -->
     <slot name="head" />    
 
+    <!-- Force SW update check every 60s so stale open tabs pick up new deployments -->
+    <script is:inline>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          setInterval(function () {
+            reg.update();
+          }, 60 * 1000);
+        });
+      }
+    </script>
+
     <!-- Blocking theme initialisation — runs before paint to prevent flash of wrong theme -->
     <script is:inline>
       (function () {
@@ -42,43 +53,52 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
       })();
     </script>
 
-	  <!-- PWA Install Prompt Handler -->
-    <script is:inline>
-      let deferredPrompt;
+  <!-- PWA Install Prompt Handler 
+    <script>
+      let deferredPrompt: BeforeInstallPromptEvent | null = null;
+      let deviceIsIOS = false;
 
       const T = {
         installApp: "Zainstaluj",
         modalTitle: "Zainstaluj Topiszajba",
-        instruction: "Aby zainstalować aplikację na iPhone lub iPad:",
-        step1: "Dotknij przycisku <strong>Udostępnij</strong>",
-        step1Suffix: "na pasku narzędzi Safari",
-        step2: 'Przewiń w dół i dotknij <strong>"Dodaj do ekranu głównego"</strong>',
+        instructionIOS: "Aby zainstalować aplikację na iPhone lub iPad:",
+        instructionAndroid: "Aby zainstalować aplikację w przeglądarce Chrome:",
+        step1IOS: "Dotknij przycisku <strong>Udostępnij</strong>",
+        step1IOSSuffix: "na pasku narzędzi Safari",
+        step1Android: 'Dotknij menu przeglądarki <strong>⋮</strong>',
+        step2IOS: 'Przewiń w dół i dotknij <strong>"Dodaj do ekranu głównego"</strong>',
+        step2Android: 'Dotknij <strong>"Dodaj do ekranu głównego"</strong> lub <strong>"Zainstaluj aplikację"</strong>',
         step3: 'Dotknij <strong>"Dodaj"</strong>, aby potwierdzić',
         footer: "Aplikacja pojawi się na ekranie głównym jak każda inna aplikacja.",
       };
 
-      function isIOS() {
-        return /iPhone|iPad|iPod/.test(navigator.userAgent) && !(window as unknown as Record<string, unknown>).MSStream;
+      interface BeforeInstallPromptEvent extends Event {
+        prompt(): Promise<void>;
+        userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
       }
 
-      function isStandalone() {
+      function isIOS(): boolean {
+        return /iPhone|iPad|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+      }
+
+      function isStandalone(): boolean {
         return (
           window.matchMedia("(display-mode: standalone)").matches ||
-          (window.navigator as Navigator & { standalone?: boolean }).standalone
+          (window.navigator as any).standalone === true
         );
       }
 
-      function isDesktop() {
+      function isDesktop(): boolean {
         return window.innerWidth >= 1000;
       }
 
       window.addEventListener("beforeinstallprompt", (e: Event) => {
         e.preventDefault();
-        deferredPrompt = e as typeof deferredPrompt;
+        deferredPrompt = e as BeforeInstallPromptEvent;
         showInstallButton();
       });
 
-      function showInstallButton() {
+      function showInstallButton(): void {
         if (document.getElementById("pwa-install-btn")) return;
 
         const style = document.createElement("style");
@@ -129,18 +149,21 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
         `;
 
         btn.addEventListener("click", async () => {
-          if (!deferredPrompt) return;
+          if (!deferredPrompt) {
+            showIOSInstructions();
+            return;
+          }
           deferredPrompt.prompt();
           const { outcome } = await deferredPrompt.userChoice;
           console.log(`[PWA] install outcome: ${outcome}`);
-          deferredPrompt = null as unknown as typeof deferredPrompt;
+          deferredPrompt = null;
           btn.remove();
         });
 
         document.body.appendChild(btn);
       }
 
-      function showIOSInstallBanner() {
+      function showIOSInstallBanner(): void {
         if (document.getElementById("ios-install-banner")) return;
 
         const style = document.createElement("style");
@@ -203,12 +226,12 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
           </button>
         `;
 
-        banner.addEventListener("click", (e) => {
+        banner.addEventListener("click", (e: MouseEvent) => {
           if ((e.target as HTMLElement).closest("#ios-banner-close")) return;
           showIOSInstructions();
         });
 
-        banner.querySelector("#ios-banner-close")?.addEventListener("click", (e) => {
+        banner.querySelector("#ios-banner-close")?.addEventListener("click", (e: Event) => {
           e.stopPropagation();
           banner.remove();
         });
@@ -216,8 +239,22 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
         document.body.appendChild(banner);
       }
 
-      function showIOSInstructions() {
+      function showIOSInstructions(): void {
         if (document.getElementById("ios-install-modal")) return;
+
+        const ios = deviceIsIOS;
+        const instruction = ios ? T.instructionIOS : T.instructionAndroid;
+        const step1 = ios ? T.step1IOS : T.step1Android;
+        const step1Suffix = ios ? T.step1IOSSuffix : "";
+        const shareIcon = ios
+          ? `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               style="display:inline;vertical-align:middle;margin:0 3px">
+               <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+               <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
+             </svg>`
+          : "";
+        const step2 = ios ? T.step2IOS : T.step2Android;
 
         const modal = document.createElement("div");
         modal.id = "ios-install-modal";
@@ -232,18 +269,10 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
                 </svg>
               </button>
             </div>
-            <p style="margin:0 0 16px;color:#4b5563;font-size:14px">${T.instruction}</p>
+            <p style="margin:0 0 16px;color:#4b5563;font-size:14px">${instruction}</p>
             <ol style="margin:0;padding-left:20px;color:#4b5563;font-size:14px;line-height:1.9">
-              <li>${T.step1}
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                     style="display:inline;vertical-align:middle;margin:0 3px">
-                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
-                  <polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/>
-                </svg>
-                ${T.step1Suffix}
-              </li>
-              <li>${T.step2}</li>
+              <li>${step1} ${shareIcon} ${step1Suffix}</li>
+              <li>${step2}</li>
               <li>${T.step3}</li>
             </ol>
             <p style="margin:16px 0 0;color:#6b7280;font-size:12px;font-style:italic">${T.footer}</p>
@@ -255,7 +284,7 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
           setTimeout(() => modal.remove(), 300);
         }
 
-        modal.addEventListener("click", (e) => {
+        modal.addEventListener("click", (e: MouseEvent) => {
           if (e.target === modal) closeModal();
         });
         setTimeout(() => {
@@ -270,11 +299,23 @@ const { title = "Topiszajba", description = "Darts event photo gallery" } = Astr
         console.log("[PWA] installed");
       });
 
-      window.addEventListener("DOMContentLoaded", () => {
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", onReady);
+      } else {
+        onReady();
+      }
+
+      function onReady() {
         if (isStandalone() || isDesktop()) return;
-        if (isIOS()) showIOSInstallBanner();
-      });
+        deviceIsIOS = isIOS();
+        if (deviceIsIOS) {
+          showIOSInstallBanner();
+        } else {
+          showInstallButton();
+        }
+      }
     </script>
+    -->
    
   </head>
   <body>
