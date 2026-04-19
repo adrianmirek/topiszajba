@@ -130,6 +130,23 @@ export interface ContactSubmissionResponse {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// RatingDTO
+//
+// Represents a successfully created rating as returned by:
+//   POST /api/rating
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface RatingDTO {
+  id: string;
+  created_at: string;
+}
+
+/** Response shape for POST /api/rating. */
+export interface RatingResponse {
+  data: RatingDTO;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Error types
 // ─────────────────────────────────────────────────────────────────────────────
 

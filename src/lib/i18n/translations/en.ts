@@ -58,6 +58,22 @@ export const en = {
       successTitle: "Message sent!",
       successMessage: "We'll get back to you as soon as possible.",
     },
+     // Rating
+    rating: {
+      title: "Rate Our App",
+      howWouldYouRate: "How would you rate your experience?",
+      star: "star",
+      stars: "stars",
+      stars5: "stars",
+      comment: "Tell us more",
+      optional: "optional",
+      commentPlaceholder: "Share your thoughts about the app...",
+      submit: "Submit Rating",
+      submitting: "Submitting...",
+      submitError: "Failed to submit rating. Please try again.",
+      successTitle: "Thank You!",
+      successMessage: "We appreciate your feedback!",
+    }
   } as const;
   
   // Extract the structure type without literal values

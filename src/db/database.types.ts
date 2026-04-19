@@ -169,6 +169,30 @@ export interface Database {
         };
         Relationships: [];
       };
+      ratings: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          score: number;
+          comment: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          score: number;
+          comment?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string | null;
+          score?: number;
+          comment?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       sync_logs: {
         Row: {
           id: string;

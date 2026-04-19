@@ -60,4 +60,20 @@ export const pl: TranslationKeys = {
     successTitle: "Wiadomość wysłana!",
     successMessage: "Odpiszemy do Ciebie tak szybko jak to możliwe.",
   },
+  // Rating
+  rating: {
+    title: "Oceń Naszą Aplikację",
+    howWouldYouRate: "Jak oceniasz naszą aplikację TopDarter?",
+    star: "gwiazdka",
+    stars: "gwiazdki",
+    stars5: "gwiazdek",
+    comment: "Powiedz nam więcej",
+    optional: "opcjonalnie",
+    commentPlaceholder: "Podziel się swoimi przemyśleniami o aplikacji...",
+    submit: "Wyślij Ocenę",
+    submitting: "Wysyłanie...",
+    submitError: "Nie udało się wysłać oceny. Spróbuj ponownie.",
+    successTitle: "Dziękujemy!",
+    successMessage: "Cenimy Twoją opinię!",
+  }
 } as const;
