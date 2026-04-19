@@ -1,6 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import AppHeader from "../components/AppHeader.astro";
 import GalleryListIsland from "../components/GalleryListIsland";
 import { listGalleries } from "../lib/galleries.service";
 import type { GalleryDTO, PaginationMeta } from "../types";
@@ -19,8 +18,7 @@ try {
 ---
 
 <Layout title="Topiszajba — Darts Photo Gallery">
-  <AppHeader />
-  <main class="px-4 py-6 max-w-7xl mx-auto">
+  <main class="px-4 py-6 pt-24 max-w-7xl mx-auto">
     <h1 class="sr-only">Topiszajba — Darts Event Photo Galleries</h1>
     <GalleryListIsland
       client:load
